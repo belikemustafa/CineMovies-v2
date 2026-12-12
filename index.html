@@ -2,7 +2,7 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=overlays-content" />
   <title>CineSpotle — Guess the Movie, TV Series &amp; Anime</title>
 
   <!-- Google Fonts: Plus Jakarta Sans, Outfit, Inter, Cormorant Garamond, Playfair Display, Cinzel -->
@@ -68,8 +68,15 @@
       color: var(--text-primary);
       font-family: var(--font-sans);
       overflow-x: hidden;
+      overscroll-behavior-y: none;
       -webkit-font-smoothing: antialiased;
       transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      min-height: calc(var(--stable-vh, 1vh) * 100);
     }
 
     .font-display {
@@ -100,6 +107,7 @@
       left: 50%;
       transform: translateX(-50%);
       width: 980px;
+      max-width: 100vw;
       height: 540px;
       background: radial-gradient(
         ellipse at center,
@@ -413,6 +421,106 @@
         height: 100%;
       }
     }
+
+    /* Mobile Phone Usability, Safe Areas & Virtual Keyboard Stability */
+    button,
+    a,
+    input,
+    select,
+    textarea,
+    [role='button'],
+    [role='option'] {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #cosmos-canvas,
+    #sparkle-canvas {
+      height: 100vh;
+      height: 100svh;
+      height: calc(var(--stable-vh, 1vh) * 100) !important;
+    }
+
+    header {
+      padding-top: env(safe-area-inset-top);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    main {
+      padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+    }
+
+    #status-toast {
+      bottom: calc(1.25rem + env(safe-area-inset-bottom));
+    }
+
+    .drawer-panel {
+      padding-top: calc(1.5rem + env(safe-area-inset-top));
+      padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+      padding-left: calc(1.5rem + env(safe-area-inset-left));
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .modal-backdrop {
+      padding-top: max(1rem, env(safe-area-inset-top));
+      padding-bottom: max(1rem, env(safe-area-inset-bottom));
+      padding-left: max(0.75rem, env(safe-area-inset-left));
+      padding-right: max(0.75rem, env(safe-area-inset-right));
+      overscroll-behavior: contain;
+    }
+
+    .modal-box {
+      max-height: 86vh;
+      max-height: 86svh;
+      max-height: calc(var(--stable-vh, 1vh) * 86);
+    }
+
+    .modal-box > .overflow-y-auto,
+    #autocomplete-dropdown,
+    #industry-dropdown-menu {
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    #guess-segments-bar button {
+      position: relative;
+    }
+
+    #guess-segments-bar button::after {
+      content: '';
+      position: absolute;
+      inset: -8px 0;
+    }
+
+    @media (hover: none), (pointer: coarse) {
+      #cursor-aura {
+        display: none !important;
+      }
+
+      .stat-tile:hover {
+        transform: none;
+      }
+    }
+
+    @media (max-width: 768px), (pointer: coarse) {
+      input:not([type='checkbox']):not([type='radio']):not([type='range']),
+      textarea,
+      select {
+        font-size: 16px !important;
+      }
+
+      #autocomplete-dropdown {
+        max-height: min(20rem, 42svh);
+      }
+    }
+
+    @media (max-width: 440px) {
+      .header-brand-icon {
+        display: none;
+      }
+    }
   </style>
 </head>
 <body class="relative min-h-screen flex flex-col justify-between selection:bg-amber-400/30">
@@ -431,14 +539,14 @@
        TOP APPLICATION HEADER
        ========================================================================= -->
   <header class="relative z-20 w-full border-b transition-colors" style="border-color: var(--border-color); background: var(--bg-header); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <div class="max-w-5xl mx-auto px-2.5 sm:px-6 h-16 flex items-center justify-between gap-1.5 sm:gap-3">
       <!-- Left: Navigation Drawer Trigger & Brand -->
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-1.5 sm:gap-3 min-w-0">
         <button
           id="open-drawer-btn"
           type="button"
           aria-label="Open menu"
-          class="w-10 h-10 rounded-xl border flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer"
+          class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl border flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer"
           style="border-color: var(--border-strong); background: var(--bg-elevated);"
         >
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -448,9 +556,9 @@
           </svg>
         </button>
 
-        <button id="brand-home-btn" type="button" class="flex items-center gap-2.5 text-left cursor-pointer group">
+        <button id="brand-home-btn" type="button" class="flex items-center gap-2 sm:gap-2.5 text-left cursor-pointer group min-w-0">
           <div
-            class="w-9 h-9 rounded-xl border flex items-center justify-center transition-transform group-hover:scale-105 accent-soft-bg"
+            class="header-brand-icon w-9 h-9 shrink-0 rounded-xl border flex items-center justify-center transition-transform group-hover:scale-105 accent-soft-bg"
           >
             <svg class="w-5 h-5 accent-text" viewBox="0 0 28 28" fill="none">
               <circle cx="14" cy="14" r="10.5" stroke="currentColor" stroke-width="1.8" />
@@ -458,11 +566,11 @@
               <path d="M14 2.5V6M14 22V25.5M2.5 14H6M22 14H25.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
             </svg>
           </div>
-          <div>
-            <div class="font-display text-lg sm:text-xl font-extrabold tracking-tight leading-none">
+          <div class="min-w-0">
+            <div class="font-display text-base sm:text-xl font-extrabold tracking-tight leading-none truncate">
               Cine<span class="accent-text neon-text-glow">Spotle</span>
             </div>
-            <div id="mode-subtitle" class="text-[11px] font-medium mt-0.5" style="color: var(--text-secondary);">
+            <div id="mode-subtitle" class="text-[10px] sm:text-[11px] font-medium mt-0.5 truncate" style="color: var(--text-secondary);">
               Daily Mystery #142
             </div>
           </div>
@@ -470,12 +578,12 @@
       </div>
 
       <!-- Right: Quick Action Buttons -->
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1 sm:gap-2 shrink-0">
         <button
           id="practice-random-btn"
           type="button"
           title="Load a fresh random mystery title"
-          class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl border text-xs font-semibold transition-all hover:scale-[1.03] active:scale-95 cursor-pointer"
+          class="inline-flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:h-10 px-0 sm:px-3.5 py-0 sm:py-2 rounded-xl border text-xs font-semibold transition-all hover:scale-[1.03] active:scale-95 cursor-pointer"
           style="border-color: var(--border-strong); background: var(--bg-elevated);"
         >
           <span class="accent-text">🎲</span>
@@ -487,7 +595,7 @@
           type="button"
           aria-label="Toggle Neon High Glow"
           title="Toggle Neon High Mode"
-          class="w-10 h-10 rounded-xl border flex items-center justify-center text-sm font-bold transition-all hover:scale-105 active:scale-95 cursor-pointer accent-soft-bg"
+          class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center text-sm font-bold transition-all hover:scale-105 active:scale-95 cursor-pointer accent-soft-bg"
         >
           ⚡
         </button>
@@ -497,7 +605,7 @@
           type="button"
           aria-label="How to play"
           title="How to Play"
-          class="w-10 h-10 rounded-xl border flex items-center justify-center text-sm font-bold transition-all hover:scale-105 active:scale-95 cursor-pointer"
+          class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center text-sm font-bold transition-all hover:scale-105 active:scale-95 cursor-pointer"
           style="border-color: var(--border-strong); background: var(--bg-elevated);"
         >
           ?
@@ -508,7 +616,7 @@
           type="button"
           aria-label="Customize and Add Tiles"
           title="Edit or Add Attribute Tiles"
-          class="w-10 h-10 rounded-xl border flex items-center justify-center text-sm font-bold transition-all hover:scale-105 active:scale-95 cursor-pointer"
+          class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center text-sm font-bold transition-all hover:scale-105 active:scale-95 cursor-pointer"
           style="border-color: var(--border-strong); background: var(--bg-elevated);"
         >
           🧩
@@ -519,7 +627,7 @@
           type="button"
           aria-label="Settings and Theme"
           title="Settings & Theme"
-          class="w-10 h-10 rounded-xl border flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer"
+          class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer"
           style="border-color: var(--border-strong); background: var(--bg-elevated);"
         >
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -545,7 +653,7 @@
           type="button"
           aria-haspopup="listbox"
           aria-expanded="false"
-          class="cool-dropdown-trigger inline-flex items-center gap-2.5 px-4 py-2 rounded-full border text-xs sm:text-sm font-semibold transition-all hover:scale-[1.02] cursor-pointer glass-panel"
+          class="cool-dropdown-trigger inline-flex items-center gap-1.5 sm:gap-2.5 px-3 sm:px-4 py-2 rounded-full border text-xs sm:text-sm font-semibold transition-all hover:scale-[1.02] cursor-pointer glass-panel"
           style="border-color: var(--border-strong);"
         >
           <span class="accent-text">🎬</span>
@@ -559,7 +667,7 @@
         <div
           id="format-dropdown-menu"
           role="listbox"
-          class="cool-dropdown-menu absolute left-0 mt-2 w-48 rounded-2xl border shadow-2xl p-1.5 z-50 flex flex-col gap-1"
+          class="cool-dropdown-menu absolute left-0 mt-2 w-48 max-w-[calc(100vw-2rem)] rounded-2xl border shadow-2xl p-1.5 z-50 flex flex-col gap-1"
           style="background: var(--bg-surface-solid); border-color: var(--border-strong);"
         >
           <button type="button" data-filter="All" class="filter-option w-full px-3.5 py-2 rounded-xl text-left text-xs sm:text-sm font-semibold flex items-center justify-between transition-colors cursor-pointer accent-soft-bg">
@@ -588,7 +696,7 @@
           type="button"
           aria-haspopup="listbox"
           aria-expanded="false"
-          class="cool-dropdown-trigger inline-flex items-center gap-2.5 px-4 py-2 rounded-full border text-xs sm:text-sm font-semibold transition-all hover:scale-[1.02] cursor-pointer glass-panel"
+          class="cool-dropdown-trigger inline-flex items-center gap-1.5 sm:gap-2.5 px-3 sm:px-4 py-2 rounded-full border text-xs sm:text-sm font-semibold transition-all hover:scale-[1.02] cursor-pointer glass-panel"
           style="border-color: var(--border-strong);"
         >
           <span class="accent-text">🌍</span>
@@ -602,7 +710,7 @@
         <div
           id="industry-dropdown-menu"
           role="listbox"
-          class="cool-dropdown-menu absolute right-0 sm:left-0 mt-2 w-56 max-h-72 overflow-y-auto rounded-2xl border shadow-2xl p-1.5 z-50 flex flex-col gap-1"
+          class="cool-dropdown-menu absolute right-0 sm:left-0 mt-2 w-56 max-w-[calc(100vw-2rem)] max-h-72 overflow-y-auto rounded-2xl border shadow-2xl p-1.5 z-50 flex flex-col gap-1"
           style="background: var(--bg-surface-solid); border-color: var(--border-strong);"
         >
           <button type="button" data-industry="All" class="industry-option w-full px-3.5 py-2 rounded-xl text-left text-xs sm:text-sm font-semibold flex items-center justify-between transition-colors cursor-pointer accent-soft-bg">
@@ -657,12 +765,12 @@
     <!-- =========================================================================
          TOP GAME HUD BAR: Hints (0/3) | Guess X of 10 | Give up
          ========================================================================= -->
-    <section aria-label="Game Status Bar" class="flex items-center justify-between gap-3">
+    <section aria-label="Game Status Bar" class="flex items-center justify-between gap-1.5 sm:gap-3">
       <!-- Left: Hints Pill (Locked until after 5 tries) -->
       <button
         id="hints-btn"
         type="button"
-        class="inline-flex items-center gap-2 px-4 py-2 rounded-full border text-xs sm:text-sm font-semibold transition-all cursor-pointer"
+        class="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 rounded-full border text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap"
         style="border-color: var(--border-strong); background: var(--bg-elevated); color: var(--text-secondary);"
       >
         <span id="hints-icon">🔒</span>
@@ -670,7 +778,7 @@
       </button>
 
       <!-- Center: Guess X of 10 -->
-      <div class="font-display text-sm sm:text-base font-bold tracking-tight">
+      <div class="font-display text-xs sm:text-base font-bold tracking-tight whitespace-nowrap">
         Guess <span id="guess-counter-num" class="accent-text neon-text-glow font-extrabold">1</span> of 10
       </div>
 
@@ -679,7 +787,7 @@
         <button
           id="give-up-btn"
           type="button"
-          class="inline-flex items-center gap-2 px-4 py-2 rounded-full border text-xs sm:text-sm font-semibold transition-all hover:border-red-400/50 hover:text-red-300 cursor-pointer"
+          class="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 rounded-full border text-xs sm:text-sm font-semibold transition-all hover:border-red-400/50 hover:text-red-300 cursor-pointer whitespace-nowrap"
           style="border-color: var(--border-strong); background: var(--bg-elevated); color: var(--text-secondary);"
         >
           <span>🏳️</span>
@@ -689,7 +797,7 @@
         <!-- Inline Confirm Popover (Replaces browser confirm()) -->
         <div
           id="give-up-popover"
-          class="hidden absolute right-0 mt-2 w-64 p-3.5 rounded-2xl border shadow-2xl z-30 flex flex-col gap-2.5"
+          class="hidden absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] p-3.5 rounded-2xl border shadow-2xl z-30 flex flex-col gap-2.5"
           style="background: var(--bg-surface-solid); border-color: var(--border-strong);"
         >
           <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">
@@ -726,10 +834,11 @@
         <input
           id="guess-search-input"
           type="text"
+          enterkeyhint="search"
           autocomplete="off"
           spellcheck="false"
           placeholder="Search for a movie, TV series, or anime to guess..."
-          class="w-full bg-transparent pl-5 pr-12 py-3.5 sm:py-4 text-sm sm:text-base font-medium placeholder:text-slate-500 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+          class="w-full bg-transparent pl-4 sm:pl-5 pr-11 sm:pr-12 py-3.5 sm:py-4 text-sm sm:text-base font-medium placeholder:text-slate-500 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
         />
 
         <!-- Loading Spinner / Search Icon -->
@@ -829,7 +938,7 @@
           class="flex items-center gap-1.5 sm:gap-2 px-1"
           aria-label="Guesses 1 to 10 progress"
         ></div>
-        <div class="flex items-center justify-between px-1 text-[11px]" style="color: var(--text-muted);">
+        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 text-[11px]" style="color: var(--text-muted);">
           <span>Latest guess shown first &bull; Scroll down to inspect all previous guesses</span>
           <span id="active-engine-pill" class="font-semibold accent-text">Engine: TMDB + Google AI</span>
         </div>
@@ -845,10 +954,10 @@
     id="status-toast"
     role="status"
     aria-live="polite"
-    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 w-max max-w-[calc(100vw-2rem)]"
   >
     <div
-      class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full border backdrop-blur-xl text-xs sm:text-sm font-semibold shadow-2xl"
+      class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full border backdrop-blur-xl text-xs sm:text-sm font-semibold shadow-2xl max-w-full"
       style="background: var(--bg-surface-solid); border-color: rgba(var(--accent-rgb), 0.45);"
     >
       <span class="w-2 h-2 rounded-full" style="background: var(--accent-hex);"></span>
@@ -927,9 +1036,9 @@
       class="modal-box w-full max-w-lg max-h-[85vh] rounded-3xl border flex flex-col overflow-hidden shadow-2xl"
       style="background: var(--bg-surface-solid); border-color: var(--border-strong);"
     >
-      <div class="px-6 py-5 border-b flex items-center justify-between" style="border-color: var(--border-color);">
-        <div>
-          <h2 class="font-display text-xl font-extrabold flex items-center gap-2">
+      <div class="px-4 sm:px-6 py-4 sm:py-5 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border-color);">
+        <div class="min-w-0">
+          <h2 class="font-display text-lg sm:text-xl font-extrabold flex items-center gap-2">
             <span>💡</span>
             <span>Spotlight Hints (<span id="modal-hints-count">0</span>/3)</span>
           </h2>
@@ -937,10 +1046,10 @@
             Select up to 3 hint categories below to reveal specific clues.
           </p>
         </div>
-        <button type="button" data-close-modal class="w-9 h-9 rounded-full border flex items-center justify-center hover:bg-white/10 cursor-pointer" style="border-color: var(--border-strong);">✕</button>
+        <button type="button" data-close-modal class="w-9 h-9 shrink-0 rounded-full border flex items-center justify-center hover:bg-white/10 cursor-pointer" style="border-color: var(--border-strong);">✕</button>
       </div>
 
-      <div id="hints-list-container" class="flex-1 overflow-y-auto p-6 flex flex-col gap-3"></div>
+      <div id="hints-list-container" class="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col gap-3"></div>
     </div>
   </div>
 
@@ -952,17 +1061,17 @@
       class="modal-box w-full max-w-2xl max-h-[88vh] rounded-3xl border flex flex-col overflow-hidden shadow-2xl"
       style="background: var(--bg-surface-solid); border-color: var(--border-strong);"
     >
-      <div class="px-6 py-5 border-b flex items-center justify-between shrink-0" style="border-color: var(--border-color);">
-        <div>
-          <h2 class="font-display text-xl sm:text-2xl font-extrabold">Settings &amp; Theme</h2>
+      <div class="px-4 sm:px-6 py-4 sm:py-5 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border-color);">
+        <div class="min-w-0">
+          <h2 class="font-display text-lg sm:text-2xl font-extrabold">Settings &amp; Theme</h2>
           <p class="text-xs mt-0.5" style="color: var(--text-secondary);">
             Customize your data engine, theme palette, accent colour &amp; font
           </p>
         </div>
-        <button type="button" data-close-modal class="w-10 h-10 rounded-full border flex items-center justify-center hover:bg-white/10 cursor-pointer" style="border-color: var(--border-strong);">✕</button>
+        <button type="button" data-close-modal class="w-10 h-10 shrink-0 rounded-full border flex items-center justify-center hover:bg-white/10 cursor-pointer" style="border-color: var(--border-strong);">✕</button>
       </div>
 
-      <div class="flex-1 overflow-y-auto p-6 flex flex-col gap-6">
+      <div class="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col gap-6">
         <!-- Data Source Selector (TMDB, Google AI, or Both) -->
         <div class="p-4 rounded-2xl border flex flex-col gap-3" style="border-color: var(--border-color); background: var(--bg-elevated);">
           <div class="flex items-center justify-between gap-2">
@@ -1009,13 +1118,13 @@
               type="password"
               value="1114624ba1ff059194414aa9b0dcf9dd"
               placeholder="TMDB v3 API Key..."
-              class="flex-1 rounded-xl border px-3 py-2 text-xs focus:outline-none"
+              class="flex-1 min-w-0 rounded-xl border px-3 py-2 text-xs focus:outline-none"
               style="border-color: var(--border-color); background: var(--bg-input); color: var(--text-primary);"
             />
             <button
               id="save-tmdb-key-btn"
               type="button"
-              class="px-4 py-2 rounded-xl text-xs font-bold cursor-pointer accent-bg"
+              class="px-4 py-2 shrink-0 rounded-xl text-xs font-bold cursor-pointer accent-bg"
             >
               Save Key
             </button>
@@ -1117,9 +1226,9 @@
       class="modal-box w-full max-w-2xl max-h-[88vh] rounded-3xl border flex flex-col overflow-hidden shadow-2xl"
       style="background: var(--bg-surface-solid); border-color: var(--border-strong);"
     >
-      <div class="px-6 py-5 border-b flex items-center justify-between shrink-0" style="border-color: var(--border-color);">
-        <div>
-          <h2 class="font-display text-xl sm:text-2xl font-extrabold flex items-center gap-2">
+      <div class="px-4 sm:px-6 py-4 sm:py-5 border-b flex flex-wrap items-center justify-between gap-2 shrink-0" style="border-color: var(--border-color);">
+        <div class="min-w-0 flex-1">
+          <h2 class="font-display text-lg sm:text-2xl font-extrabold flex items-center gap-2">
             <span>🧩</span>
             <span>Customize &amp; Add Tiles</span>
           </h2>
@@ -1127,20 +1236,20 @@
             Toggle, rename, resize, reorder, or add new attribute tiles to every guess card
           </p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 shrink-0">
           <button
             id="reset-tiles-btn"
             type="button"
-            class="px-3 py-1.5 rounded-xl border text-xs font-semibold hover:bg-white/10 cursor-pointer"
+            class="px-3 py-1.5 rounded-xl border text-xs font-semibold hover:bg-white/10 cursor-pointer whitespace-nowrap"
             style="border-color: var(--border-strong);"
           >
             Reset Defaults
           </button>
-          <button type="button" data-close-modal class="w-10 h-10 rounded-full border flex items-center justify-center hover:bg-white/10 cursor-pointer" style="border-color: var(--border-strong);">✕</button>
+          <button type="button" data-close-modal class="w-10 h-10 shrink-0 rounded-full border flex items-center justify-center hover:bg-white/10 cursor-pointer" style="border-color: var(--border-strong);">✕</button>
         </div>
       </div>
 
-      <div class="flex-1 overflow-y-auto p-6 flex flex-col gap-5">
+      <div class="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col gap-5">
         <!-- Active & Toggleable Tiles List -->
         <div class="flex flex-col gap-2">
           <div class="flex items-center justify-between">
@@ -1282,9 +1391,9 @@
       class="modal-box w-full max-w-xl max-h-[85vh] rounded-3xl border flex flex-col overflow-hidden shadow-2xl"
       style="background: var(--bg-surface-solid); border-color: var(--border-strong);"
     >
-      <div class="px-6 py-5 border-b flex items-center justify-between shrink-0" style="border-color: var(--border-color);">
-        <div>
-          <h2 class="font-display text-xl sm:text-2xl font-extrabold flex items-center gap-2">
+      <div class="px-4 sm:px-6 py-4 sm:py-5 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border-color);">
+        <div class="min-w-0">
+          <h2 class="font-display text-lg sm:text-2xl font-extrabold flex items-center gap-2">
             <span>⚔️</span>
             <span>Create Challenge</span>
           </h2>
@@ -1292,13 +1401,14 @@
             Search live on TMDB &amp; Google AI, then play it yourself or send the link to friends.
           </p>
         </div>
-        <button type="button" data-close-modal class="w-10 h-10 rounded-full border flex items-center justify-center hover:bg-white/10 cursor-pointer" style="border-color: var(--border-strong);">✕</button>
+        <button type="button" data-close-modal class="w-10 h-10 shrink-0 rounded-full border flex items-center justify-center hover:bg-white/10 cursor-pointer" style="border-color: var(--border-strong);">✕</button>
       </div>
 
-      <div class="flex-1 overflow-y-auto p-6 flex flex-col gap-4">
+      <div class="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col gap-4">
         <input
           id="create-search-input"
           type="text"
+          enterkeyhint="search"
           placeholder="Search any movie, series, or anime..."
           class="w-full rounded-2xl border px-4 py-3 text-sm font-medium focus:outline-none"
           style="border-color: var(--border-strong); background: var(--bg-input); color: var(--text-primary);"
@@ -1345,14 +1455,14 @@
       class="modal-box w-full max-w-2xl max-h-[85vh] rounded-3xl border flex flex-col overflow-hidden shadow-2xl"
       style="background: var(--bg-surface-solid); border-color: var(--border-strong);"
     >
-      <div class="px-6 py-5 border-b flex items-center justify-between shrink-0" style="border-color: var(--border-color);">
-        <div>
-          <h2 class="font-display text-xl sm:text-2xl font-extrabold">Rewatch Archive</h2>
+      <div class="px-4 sm:px-6 py-4 sm:py-5 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border-color);">
+        <div class="min-w-0">
+          <h2 class="font-display text-lg sm:text-2xl font-extrabold">Rewatch Archive</h2>
           <p class="text-xs mt-0.5" style="color: var(--text-secondary);">Play any daily mystery from the past 50 days</p>
         </div>
-        <button type="button" data-close-modal class="w-10 h-10 rounded-full border flex items-center justify-center hover:bg-white/10 cursor-pointer" style="border-color: var(--border-strong);">✕</button>
+        <button type="button" data-close-modal class="w-10 h-10 shrink-0 rounded-full border flex items-center justify-center hover:bg-white/10 cursor-pointer" style="border-color: var(--border-strong);">✕</button>
       </div>
-      <div id="rewatch-grid" class="flex-1 overflow-y-auto p-6 grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+      <div id="rewatch-grid" class="flex-1 overflow-y-auto p-4 sm:p-6 grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
     </div>
   </div>
 
@@ -1361,31 +1471,31 @@
        ========================================================================= -->
   <div id="modal-stories" class="modal-backdrop fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="modal-box w-full max-w-xl max-h-[85vh] rounded-3xl border flex flex-col overflow-hidden shadow-2xl" style="background: var(--bg-surface-solid); border-color: var(--border-strong);">
-      <div class="px-6 py-5 border-b flex items-center justify-between shrink-0" style="border-color: var(--border-color);">
-        <h2 class="font-display text-xl font-extrabold">CineSpotle Stories</h2>
-        <button type="button" data-close-modal class="w-9 h-9 rounded-full border flex items-center justify-center hover:bg-white/10 cursor-pointer" style="border-color: var(--border-strong);">✕</button>
+      <div class="px-4 sm:px-6 py-4 sm:py-5 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border-color);">
+        <h2 class="font-display text-lg sm:text-xl font-extrabold">CineSpotle Stories</h2>
+        <button type="button" data-close-modal class="w-9 h-9 shrink-0 rounded-full border flex items-center justify-center hover:bg-white/10 cursor-pointer" style="border-color: var(--border-strong);">✕</button>
       </div>
-      <div id="stories-list" class="flex-1 overflow-y-auto p-6 flex flex-col gap-3"></div>
+      <div id="stories-list" class="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col gap-3"></div>
     </div>
   </div>
 
   <div id="modal-leaderboard" class="modal-backdrop fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="modal-box w-full max-w-xl max-h-[85vh] rounded-3xl border flex flex-col overflow-hidden shadow-2xl" style="background: var(--bg-surface-solid); border-color: var(--border-strong);">
-      <div class="px-6 py-5 border-b flex items-center justify-between shrink-0" style="border-color: var(--border-color);">
-        <h2 class="font-display text-xl font-extrabold">Leaderboard &amp; Stats</h2>
-        <button type="button" data-close-modal class="w-9 h-9 rounded-full border flex items-center justify-center hover:bg-white/10 cursor-pointer" style="border-color: var(--border-strong);">✕</button>
+      <div class="px-4 sm:px-6 py-4 sm:py-5 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border-color);">
+        <h2 class="font-display text-lg sm:text-xl font-extrabold">Leaderboard &amp; Stats</h2>
+        <button type="button" data-close-modal class="w-9 h-9 shrink-0 rounded-full border flex items-center justify-center hover:bg-white/10 cursor-pointer" style="border-color: var(--border-strong);">✕</button>
       </div>
-      <div id="leaderboard-content" class="flex-1 overflow-y-auto p-6 flex flex-col gap-5"></div>
+      <div id="leaderboard-content" class="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col gap-5"></div>
     </div>
   </div>
 
   <div id="modal-feedback" class="modal-backdrop fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="modal-box w-full max-w-lg max-h-[85vh] rounded-3xl border flex flex-col overflow-hidden shadow-2xl" style="background: var(--bg-surface-solid); border-color: var(--border-strong);">
-      <div class="px-6 py-5 border-b flex items-center justify-between shrink-0" style="border-color: var(--border-color);">
-        <h2 class="font-display text-xl font-extrabold">Send Feedback</h2>
-        <button type="button" data-close-modal class="w-9 h-9 rounded-full border flex items-center justify-center hover:bg-white/10 cursor-pointer" style="border-color: var(--border-strong);">✕</button>
+      <div class="px-4 sm:px-6 py-4 sm:py-5 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border-color);">
+        <h2 class="font-display text-lg sm:text-xl font-extrabold">Send Feedback</h2>
+        <button type="button" data-close-modal class="w-9 h-9 shrink-0 rounded-full border flex items-center justify-center hover:bg-white/10 cursor-pointer" style="border-color: var(--border-strong);">✕</button>
       </div>
-      <form id="feedback-form" class="flex-1 overflow-y-auto p-6 flex flex-col gap-4">
+      <form id="feedback-form" class="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col gap-4">
         <select id="feedback-type" class="rounded-xl border px-3.5 py-2.5 text-sm focus:outline-none" style="border-color: var(--border-strong); background: var(--bg-input); color: var(--text-primary);">
           <option value="idea">💡 Feature Idea</option>
           <option value="bug">🐞 Report a Bug</option>
@@ -1399,11 +1509,11 @@
 
   <div id="modal-help" class="modal-backdrop fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="modal-box w-full max-w-lg max-h-[85vh] rounded-3xl border flex flex-col overflow-hidden shadow-2xl" style="background: var(--bg-surface-solid); border-color: var(--border-strong);">
-      <div class="px-6 py-5 border-b flex items-center justify-between shrink-0" style="border-color: var(--border-color);">
-        <h2 class="font-display text-xl font-extrabold">How to Play CineSpotle</h2>
-        <button type="button" data-close-modal class="w-9 h-9 rounded-full border flex items-center justify-center hover:bg-white/10 cursor-pointer" style="border-color: var(--border-strong);">✕</button>
+      <div class="px-4 sm:px-6 py-4 sm:py-5 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border-color);">
+        <h2 class="font-display text-lg sm:text-xl font-extrabold">How to Play CineSpotle</h2>
+        <button type="button" data-close-modal class="w-9 h-9 shrink-0 rounded-full border flex items-center justify-center hover:bg-white/10 cursor-pointer" style="border-color: var(--border-strong);">✕</button>
       </div>
-      <div class="flex-1 overflow-y-auto p-6 flex flex-col gap-3.5 text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
+      <div class="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col gap-3.5 text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
         <p><strong style="color: var(--text-primary);">1. Guess in 10 Tries:</strong> Use the Format and Industry dropdowns to filter, then search any movie, TV series, or anime powered by TMDB and Google AI Search.</p>
         <p><strong style="color: var(--text-primary);">2. Read the Attribute Card:</strong> Every guess reveals a full comparison card with <strong>Year</strong>, <strong>Box Office</strong>, <strong>Primary Studio</strong>, <strong>Rated</strong>, side-by-side <strong>IMDb</strong> &amp; <strong>Letterboxd</strong>, <strong>Director</strong>, <strong>Producer</strong>, <strong>Lead Actor</strong>, and <strong>Supporting Cast</strong>. Scroll down anytime to inspect previous guesses.</p>
         <p><strong style="color: var(--text-primary);">3. Neon Colour &amp; Role Clues:</strong> <span class="text-emerald-400 font-semibold">Neon Emerald</span> means an exact match. <span class="text-amber-400 font-semibold">Neon Amber</span> means close (within 3 years, 0.5 IMDb, 0.3 Letterboxd, 30% box office) — or a <strong>cross-role cast match</strong> (your guessed Lead is in the answer's Supporting Cast, or vice versa). Arrows (<code class="px-1 rounded bg-white/10">↑</code> / <code class="px-1 rounded bg-white/10">↓</code>) show higher or lower.</p>
@@ -3471,8 +3581,8 @@ Return ONLY valid JSON:
               <!-- Right Title, Genres & Aligned Attribute Tiles -->
               <div class="flex-1 flex flex-col justify-between min-w-0">
                 <div>
-                  <div class="flex items-start justify-between gap-2">
-                    <h2 class="font-display text-lg sm:text-xl font-extrabold tracking-tight leading-snug truncate" title="${safeTitle}">
+                  <div class="flex flex-wrap sm:flex-nowrap items-start justify-between gap-2">
+                    <h2 class="font-display text-lg sm:text-xl font-extrabold tracking-tight leading-snug line-clamp-2 sm:truncate min-w-0" title="${safeTitle}">
                       ${safeTitle}
                     </h2>
                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border shrink-0 accent-soft-bg">
@@ -3493,7 +3603,7 @@ Return ONLY valid JSON:
 
             <!-- Bottom Credits Row: Baseline-Aligned Labels & Avatars -->
             <div class="flex flex-col md:flex-row items-center md:items-start justify-between gap-4">
-              <div class="flex items-start justify-center gap-3 shrink-0">
+              <div class="flex items-start justify-center gap-2 sm:gap-3 flex-wrap max-w-full shrink-0">
                 ${renderPersonHtml('DIRECTOR', item.director, evalResult.directorMatch ? 'match' : 'miss')}
                 ${renderPersonHtml('PRODUCER', item.producer, evalResult.producerMatch ? 'match' : 'miss')}
                 <div class="w-px h-14 mt-4 shrink-0" style="background: var(--border-color);"></div>
@@ -3813,6 +3923,9 @@ Return ONLY valid JSON:
           if (chosen) {
             guessInput.value = '';
             dropdownEl.classList.add('hidden');
+            if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
+              guessInput.blur();
+            }
             handleGuessSelection(chosen);
           }
         }
@@ -3826,6 +3939,9 @@ Return ONLY valid JSON:
         if (chosen) {
           guessInput.value = '';
           dropdownEl.classList.add('hidden');
+          if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
+            guessInput.blur();
+          }
           handleGuessSelection(chosen);
         }
       });
@@ -4057,6 +4173,27 @@ Return ONLY valid JSON:
         concludeRound(false);
       });
 
+      function copyTextSafely(textToCopy) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(textToCopy).catch(() => {});
+          return;
+        }
+        const ta = document.createElement('textarea');
+        ta.value = textToCopy;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        ta.style.opacity = '0';
+        ta.style.fontSize = '16px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+        } catch (err) {}
+        document.body.removeChild(ta);
+      }
+
       // Spoiler-Free Share Result
       document.getElementById('share-result-btn').addEventListener('click', () => {
         if (!state.target) return;
@@ -4077,12 +4214,7 @@ Return ONLY valid JSON:
         const scoreLabel = state.won ? `${state.guesses.length}/${MAX_GUESSES}` : `X/${MAX_GUESSES}`;
         const shareText = `🎬 CineSpotle #${state.dayNumber} (${scoreLabel})\n${rows}\nPlay at CineSpotle!`;
 
-        const ta = document.createElement('textarea');
-        ta.value = shareText;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
+        copyTextSafely(shareText);
         showToast('📋 Spoiler-free score grid copied to clipboard!');
       });
 
@@ -4151,7 +4283,7 @@ Return ONLY valid JSON:
         state.createSelectedCandidate = null;
         document.getElementById('create-selected-box').classList.add('hidden');
         createSearchInput.value = '';
-        createSearchInput.focus();
+        createSearchInput.focus({ preventScroll: true });
       });
 
       document.getElementById('create-copy-link-btn').addEventListener('click', () => {
@@ -4168,12 +4300,7 @@ Return ONLY valid JSON:
         const baseUrl = window.location.href.split('#')[0];
         const shareUrl = `${baseUrl}#challenge=${encoded}`;
 
-        const ta = document.createElement('textarea');
-        ta.value = shareUrl;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
+        copyTextSafely(shareUrl);
         showToast('🔗 Challenge link copied! Send it to a friend.');
       });
 
@@ -4280,7 +4407,7 @@ Return ONLY valid JSON:
         ];
 
         container.innerHTML = `
-          <div class="grid grid-cols-4 gap-2.5 text-center">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 text-center">
             <div class="p-3.5 rounded-2xl border" style="border-color: var(--border-color); background: var(--bg-elevated);">
               <div class="font-display text-xl sm:text-2xl font-extrabold">${state.stats.played}</div>
               <div class="text-[11px] mt-0.5" style="color: var(--text-secondary);">Played</div>
@@ -4304,14 +4431,14 @@ Return ONLY valid JSON:
             ${mockPlayers
               .map(
                 (p) => `
-              <div class="px-4 py-3 rounded-2xl border flex items-center justify-between text-xs sm:text-sm" style="border-color: ${
+              <div class="px-3.5 sm:px-4 py-3 rounded-2xl border flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm" style="border-color: ${
                 p.isUser ? 'var(--accent-hex)' : 'var(--border-color)'
               }; background: ${p.isUser ? 'rgba(var(--accent-rgb), 0.12)' : 'var(--bg-elevated)'};">
-                <div class="flex items-center gap-3">
-                  <span class="font-display font-extrabold w-5 text-center accent-text">#${p.rank}</span>
-                  <span class="font-bold">${p.name}</span>
+                <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                  <span class="font-display font-extrabold w-5 text-center accent-text shrink-0">#${p.rank}</span>
+                  <span class="font-bold truncate">${p.name}</span>
                 </div>
-                <div class="flex items-center gap-4" style="color: var(--text-secondary);">
+                <div class="flex items-center gap-3 sm:gap-4 shrink-0" style="color: var(--text-secondary);">
                   <span>Score: <strong style="color: var(--text-primary);">${p.guesses}</strong></span>
                   <span>🔥 ${p.streak}</span>
                 </div>
@@ -4510,24 +4637,24 @@ Return ONLY valid JSON:
             <div class="p-3 rounded-2xl border flex flex-wrap items-center justify-between gap-2.5" style="border-color: ${
               tile.enabled ? 'rgba(var(--accent-rgb), 0.35)' : 'var(--border-color)'
             }; background: var(--bg-elevated); opacity: ${tile.enabled ? '1' : '0.6'};">
-              <div class="flex items-center gap-2.5 flex-1 min-w-[180px]">
+              <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 flex-1 min-w-0">
                 <input
                   type="checkbox"
                   data-tile-toggle="${idx}"
                   ${tile.enabled ? 'checked' : ''}
-                  class="w-4 h-4 accent-amber-400 cursor-pointer shrink-0"
+                  class="w-5 h-5 sm:w-4 sm:h-4 accent-amber-400 cursor-pointer shrink-0"
                 />
                 <input
                   type="text"
                   data-tile-rename="${idx}"
                   value="${escapeHtml(tile.label)}"
                   maxlength="22"
-                  class="w-36 sm:w-40 rounded-lg border px-2.5 py-1 text-xs font-bold focus:outline-none"
+                  class="flex-1 min-w-[120px] sm:flex-none sm:w-40 rounded-lg border px-2.5 py-1.5 sm:py-1 text-xs font-bold focus:outline-none"
                   style="border-color: var(--border-color); background: var(--bg-input); color: var(--text-primary);"
                 />
                 <select
                   data-tile-resize="${idx}"
-                  class="rounded-lg border px-2 py-1 text-[11px] font-semibold focus:outline-none cursor-pointer"
+                  class="rounded-lg border px-2 py-1.5 sm:py-1 text-[11px] font-semibold focus:outline-none cursor-pointer"
                   style="border-color: var(--border-color); background: var(--bg-input); color: var(--text-secondary);"
                 >
                   <option value="normal" ${tile.size === 'normal' ? 'selected' : ''}>Normal</option>
@@ -4537,12 +4664,12 @@ Return ONLY valid JSON:
                 </select>
               </div>
 
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
                   data-tile-move-up="${idx}"
                   ${idx === 0 ? 'disabled' : ''}
-                  class="w-7 h-7 rounded-lg border text-xs font-bold hover:bg-white/10 disabled:opacity-30 cursor-pointer"
+                  class="w-9 h-9 sm:w-7 sm:h-7 rounded-lg border text-xs font-bold hover:bg-white/10 disabled:opacity-30 cursor-pointer"
                   style="border-color: var(--border-strong);"
                   title="Move Up"
                 >↑</button>
@@ -4550,13 +4677,13 @@ Return ONLY valid JSON:
                   type="button"
                   data-tile-move-down="${idx}"
                   ${idx === tiles.length - 1 ? 'disabled' : ''}
-                  class="w-7 h-7 rounded-lg border text-xs font-bold hover:bg-white/10 disabled:opacity-30 cursor-pointer"
+                  class="w-9 h-9 sm:w-7 sm:h-7 rounded-lg border text-xs font-bold hover:bg-white/10 disabled:opacity-30 cursor-pointer"
                   style="border-color: var(--border-strong);"
                   title="Move Down"
                 >↓</button>
                 ${
                   !tile.builtIn
-                    ? `<button type="button" data-tile-delete="${idx}" class="w-7 h-7 rounded-lg border border-red-400/40 text-red-300 text-xs font-bold hover:bg-red-500/20 cursor-pointer" title="Remove Tile">✕</button>`
+                    ? `<button type="button" data-tile-delete="${idx}" class="w-9 h-9 sm:w-7 sm:h-7 rounded-lg border border-red-400/40 text-red-300 text-xs font-bold hover:bg-red-500/20 cursor-pointer" title="Remove Tile">✕</button>`
                     : ''
                 }
               </div>
@@ -4857,7 +4984,7 @@ Return ONLY valid JSON:
         }
         if (e.key === '/') {
           e.preventDefault();
-          guessInput.focus();
+          guessInput.focus({ preventScroll: true });
         }
       });
 
@@ -4880,10 +5007,100 @@ Return ONLY valid JSON:
       let targetParallaxY = 0;
       let lastSparkleTime = 0;
 
+      function isTextInputElement(el) {
+        if (!el || !el.tagName) return false;
+        const tag = el.tagName.toUpperCase();
+        if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
+        if (tag === 'INPUT') {
+          const type = (el.getAttribute('type') || 'text').toLowerCase();
+          return !['checkbox', 'radio', 'range', 'button', 'submit', 'reset'].includes(type);
+        }
+        return Boolean(el.isContentEditable);
+      }
+
+      // Defensive Mobile Keyboard Stability & --stable-vh Controller
+      let stableViewportWidth = window.innerWidth;
+      let stableViewportHeight = window.innerHeight;
+      let preFocusScrollY = 0;
+      let userScrolledWhileFocused = false;
+      let isKeyboardInputFocused = false;
+      let focusRestoreTimer = null;
+
+      function updateStableVh(force = false) {
+        const nextW = window.innerWidth;
+        const nextH = window.innerHeight;
+        const widthChanged = Math.abs(nextW - stableViewportWidth) > 2;
+        if (!force && !widthChanged) {
+          // Ignore height-only changes (mobile virtual keyboard or address bar bounce)
+          if (isTextInputElement(document.activeElement) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)) {
+            return false;
+          }
+        }
+        stableViewportWidth = nextW;
+        stableViewportHeight = nextH;
+        document.documentElement.style.setProperty('--stable-vh', `${(nextH * 0.01).toFixed(4)}px`);
+        return true;
+      }
+
+      updateStableVh(true);
+
+      document.addEventListener(
+        'touchmove',
+        () => {
+          if (isKeyboardInputFocused) userScrolledWhileFocused = true;
+        },
+        { passive: true }
+      );
+
+      document.addEventListener(
+        'wheel',
+        () => {
+          if (isKeyboardInputFocused) userScrolledWhileFocused = true;
+        },
+        { passive: true }
+      );
+
+      document.addEventListener('focusin', (e) => {
+        if (!isTextInputElement(e.target)) return;
+        clearTimeout(focusRestoreTimer);
+        if (!isKeyboardInputFocused) {
+          preFocusScrollY = window.scrollY;
+          userScrolledWhileFocused = false;
+        }
+        isKeyboardInputFocused = true;
+      });
+
+      document.addEventListener('focusout', (e) => {
+        if (!isTextInputElement(e.target)) return;
+        clearTimeout(focusRestoreTimer);
+        focusRestoreTimer = setTimeout(() => {
+          if (isTextInputElement(document.activeElement)) return;
+          isKeyboardInputFocused = false;
+          const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+          const targetY = Math.min(Math.max(0, preFocusScrollY), maxScroll);
+          if (!userScrolledWhileFocused && Math.abs(window.scrollY - targetY) > 12) {
+            window.scrollTo({ top: targetY, behavior: 'auto' });
+          } else if (window.visualViewport && window.visualViewport.offsetTop > 0) {
+            window.scrollTo({ top: Math.max(0, window.scrollY), behavior: 'auto' });
+          }
+        }, 120);
+      });
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', () => {
+          if (!isKeyboardInputFocused && !isTextInputElement(document.activeElement)) {
+            const vvOffset = window.visualViewport.offsetTop || 0;
+            if (vvOffset > 2) {
+              window.scrollTo({ top: Math.max(0, window.scrollY), behavior: 'auto' });
+            }
+          }
+        });
+      }
+
       function initCanvases() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         cw = window.innerWidth;
-        ch = window.innerHeight;
+        ch = Math.max(stableViewportHeight, window.innerHeight);
 
         if (cosmosCanvas && cosmosCtx) {
           cosmosCanvas.width = Math.floor(cw * dpr);
@@ -4983,6 +5200,7 @@ Return ONLY valid JSON:
       window.addEventListener(
         'pointermove',
         (e) => {
+          if (e.pointerType && e.pointerType !== 'mouse') return;
           targetParallaxX = e.clientX / Math.max(1, window.innerWidth) - 0.5;
           targetParallaxY = e.clientY / Math.max(1, window.innerHeight) - 0.5;
 
@@ -5010,7 +5228,19 @@ Return ONLY valid JSON:
         { passive: true }
       );
 
-      window.addEventListener('resize', initCanvases);
+      let lastResizeWidth = window.innerWidth;
+      window.addEventListener('resize', () => {
+        const nextW = window.innerWidth;
+        const widthChanged = Math.abs(nextW - lastResizeWidth) > 2;
+        if (!widthChanged && isTextInputElement(document.activeElement)) {
+          return;
+        }
+        const vhUpdated = updateStableVh(widthChanged);
+        if (widthChanged || vhUpdated) {
+          lastResizeWidth = nextW;
+          initCanvases();
+        }
+      });
 
       // =========================================================================
       // 13. Boot Application (Check #challenge=... Hash or Load Daily Mystery)
